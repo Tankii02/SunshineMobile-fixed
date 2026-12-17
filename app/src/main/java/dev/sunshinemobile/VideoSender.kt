@@ -26,6 +26,10 @@ class VideoSender(private val bindPort: Int) : UdpProbe(bindPort, "video") {
 
     private var frameIndex = 1
     private var lowSeq = 0
+    /* Moonlight reads streamPacketIndex as a 24-bit counter (>> 8, & 0xFFFFFF) and drops
+     * every packet that looks older than the last one. It must not wrap at 16 bits with the
+     * RTP sequence number, or the stream stalls for good after 65536 packets. */
+    private var packetIndex = 0
     private var pings = 0
     private var frames = 0
     private var sendErrors = 0
@@ -48,6 +52,7 @@ class VideoSender(private val bindPort: Int) : UdpProbe(bindPort, "video") {
                             client = from
                             frameIndex = 1
                             lowSeq = 0
+                            packetIndex = 0
                         }
                         SessionLog.add("VIDEO client is ${p.address.hostAddress}:${p.port}")
                         onClientReady?.invoke()
@@ -135,7 +140,7 @@ class VideoSender(private val bindPort: Int) : UdpProbe(bindPort, "video") {
                     pkt[6] = (ts shr 8).toByte()
                     pkt[7] = ts.toByte()
                     // bytes 12..15 reserved (zero)
-                    putLe32(pkt, 16, seq shl 8)                  // streamPacketIndex
+                    putLe32(pkt, 16, ((packetIndex + x) and 0xFFFFFF) shl 8) // streamPacketIndex (24-bit)
                     putLe32(pkt, 20, frameIndex)                 // frameIndex
                     var flags = 0x01                             // contains picture data
                     if (x == 0) flags = flags or 0x04            // start of frame (block)
@@ -152,6 +157,7 @@ class VideoSender(private val bindPort: Int) : UdpProbe(bindPort, "video") {
                     }
                 }
                 lowSeq = (lowSeq + count) and 0xFFFF
+                packetIndex = (packetIndex + count) and 0xFFFFFF
             }
         } catch (e: Exception) {
             if (sendErrors++ < 3) SessionLog.add("VIDEO send error: $e")
