@@ -1,5 +1,16 @@
 # Sunshine Mobile
 
+> **About this fork:** it has fixes for streaming to Moonlight, on the branch
+> [`moonlight-fixes`](https://github.com/Tankii02/SunshineMobile-fixed/tree/moonlight-fixes), sent to the original
+> project as a pull request:
+> - The stream no longer freezes after about 1 minute ("slow connection")
+> - Audio works (Moonlight needs it encrypted)
+> - Full-size landscape picture, even if the host was started with the phone upright
+> - Less stutter (no forced keyframe every second, no pauses while sending)
+>
+> Tested on a REDMAGIC 12 Pro with Moonlight on PC. All credit for the app goes to
+> [ZeroBezzera/SunshineMobile](https://github.com/ZeroBezzera/SunshineMobile).
+
 Turn an Android phone or tablet into a Moonlight host. No PC and no root needed.
 
 > **Early release.** Expect bugs. Not all features are finished.
